@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Blumer Homes — Floor Plan Walkthrough (Demo)</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; overflow: hidden; background: #F3EEE6; font-family: system-ui, -apple-system, sans-serif; }
+    #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    .panel {
+      position: absolute; background: rgba(30,27,24,0.88); backdrop-filter: blur(8px);
+      border-radius: 10px; color: #F3EEE6; z-index: 10; padding: 12px 14px;
+    }
+    #hud { top: 12px; left: 12px; right: 12px; }
+    #hud h1 { font-size: 1.05rem; margin-bottom: 2px; color: #F3EEE6; }
+    #hud .sub { font-size: 0.78rem; color: #D8CFC2; margin-bottom: 10px; }
+    .demo-tag { display:inline-block; background:#B8692F; color:#1E1B18; font-size:0.66rem; font-weight:700;
+      letter-spacing:0.06em; padding:2px 7px; border-radius:4px; vertical-align:middle; margin-left:6px; }
+    .mode-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mode-btn {
+      padding: 7px 13px; background: #4a443e; color: #F3EEE6; border: 1px solid #6B5B4F;
+      border-radius: 6px; font-size: 0.82rem; cursor: pointer; font-family: inherit; }
+    .mode-btn.active { background: #B8692F; color: #1E1B18; border-color: #B8692F; font-weight: 700; }
+    .mode-btn:disabled { opacity: 0.45; cursor: default; }
+    #legend { bottom: 12px; left: 12px; max-width: 300px; font-size: 0.72rem; line-height: 1.55; color: #D8CFC2; }
+    #legend strong { color: #F3EEE6; }
+    #legend .sw { display:inline-block; width:11px; height:11px; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+    #status { bottom: 12px; right: 12px; font-size: 0.72rem; color: #D8CFC2; }
+    #tip { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:5;
+      background:rgba(30,27,24,0.85); color:#F3EEE6; padding:10px 18px; border-radius:8px; font-size:0.85rem;
+      display:none; pointer-events:none; }
+    @media (max-width: 560px) {
+      #hud .sub { display:none; }
+      #legend { display:none; }
+      .mode-btn { padding: 9px 12px; font-size: 0.8rem; }
+    }
+  </style>
+  <script type="importmap">
+  { "imports": {
+      "three": "https://unpkg.com/three@0.186.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.186.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="hud" class="panel">
+    <h1>Blumer Homes — Floor Plan Walkthrough <span class="demo-tag">DEMO PLAN</span></h1>
+    <div class="sub">Modern Prairie style · 2,200 sq ft · 4 bed, 2.5 bath · Airdrie, AB · Demonstration plan, not a real listing</div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="dollhouse">Dollhouse</button>
+      <button class="mode-btn" data-mode="walk">Walk</button>
+      <button class="mode-btn" data-mode="overhead">Overhead</button>
+      <button class="mode-btn" data-mode="wireframe">Wireframe</button>
+    </div>
+  </div>
+
+  <div id="legend" class="panel">
+    <strong>Interactive demo</strong><br>
+    • <span class="sw" style="background:#F3EEE6;border:1px solid #6B5B4F"></span>Cream background · <span class="sw" style="background:#1E1B18"></span>Ink walls<br>
+    • <span class="sw" style="background:#B8692F"></span>Copper doors · <span class="sw" style="background:#4A90D9"></span>Window blue<br>
+    • Drag to orbit · pinch/scroll to zoom<br>
+    • Walk mode: drag to look (desktop: mouse + WASD)<br>
+    • ⚠️ Virtual staging: AI-rendered furniture
+  </div>
+
+  <div id="status" class="panel">Loading…</div>
+  <div id="tip">Drag to look around · WASD to move · Esc to exit</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+
+    const FT = 0.3048; // feet -> meters
+    const canvas = document.getElementById('scene');
+    const statusEl = document.getElementById('status');
+    const tipEl = document.getElementById('tip');
+
+    const CREAM = 0xF3EEE6, INK = 0x1E1B18, COPPER = 0xB8692F, WINBLUE = 0x4A90D9;
+    const FLOOR_COLORS = { hardwood: 0xB08D5B, carpet: 0x9A8F80, tile: 0xC9C2B4, concrete: 0x8F8A82, vinyl: 0xA79B8A };
+    const WALL_H = { main: 10 * FT, upper: 9 * FT, basement: 9 * FT };
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(CREAM);
+    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.05, 200);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0xB8A88E, 1.15);
+    const sun = new THREE.DirectionalLight(0xfff3e0, 1.6);
+    sun.position.set(30, 60, 25);
+    scene.add(hemi, sun);
+
+    const orbit = new OrbitControls(camera, canvas);
+    orbit.enableDamping = true; orbit.dampingFactor = 0.3;
+    orbit.maxPolarAngle = Math.PI / 2 - 0.02;
+    const walk = new PointerLockControls(camera, canvas);
+    const keys = {};
+    addEventListener('keydown', e => { keys[e.code] = true; });
+    addEventListener('keyup', e => { keys[e.code] = false; });
+
+    const house = new THREE.Group();
+    scene.add(house);
+    let wallMats = [], mode = 'dollhouse';
+
+    function wallRuns(room, levelH) {
+      // One box per room side; door/window segments overlayed as colored strips.
+      const t = 0.45 * FT, runs = [];
+      const x0 = room.x * FT, z0 = room.y * FT, w = room.w * FT, d = room.h * FT, h = levelH;
+      const sides = [
+        { name: 'north', len: w, cx: x0 + w/2, cz: z0, axis: 'x' },
+        { name: 'south', len: w, cx: x0 + w/2, cz: z0 + d, axis: 'x' },
+        { name: 'west',  len: d, cx: x0, cz: z0 + d/2, axis: 'z' },
+        { name: 'east',  len: d, cx: x0 + w, cz: z0 + d/2, axis: 'z' },
+      ];
+      for (const s of sides) {
+        const geo = new THREE.BoxGeometry(s.axis === 'x' ? s.len : t, h, s.axis === 'x' ? t : s.len);
+        const mat = new THREE.MeshStandardMaterial({ color: INK, roughness: 0.9 });
+        wallMats.push(mat);
+        const m = new THREE.Mesh(geo, mat);
+        m.position.set(s.cx, h/2, s.cz);
+        house.add(m);
+        runs.push(m);
+        const wins = (room.windows || []).filter(wn => wn.wall === s.name);
+        for (const wn of wins) {
+          const off = (s.axis === 'x' ? wn.x : (wn.y ?? wn.x)) * FT + (wn.w * FT) / 2;
+          const glass = new THREE.Mesh(
+            new THREE.BoxGeometry(s.axis === 'x' ? wn.w * FT : t * 1.6, wn.h * FT, s.axis === 'x' ? t * 1.6 : wn.w * FT),
+            new THREE.MeshStandardMaterial({ color: WINBLUE, emissive: WINBLUE, emissiveIntensity: 0.35, roughness: 0.2 })
+          );
+          glass.position.set(s.cx + (s.axis === 'x' ? off - s.len/2 : 0), (wn.sill + wn.h/2) * FT, s.cz + (s.axis === 'z' ? off - s.len/2 : 0));
+          house.add(glass);
+        }
+      }
+      return runs;
+    }
+
+    function buildLevel(level, yBase) {
+      const H = WALL_H[level];
+      for (const room of level.rooms || []) {
+        const fc = new THREE.MeshStandardMaterial({ color: FLOOR_COLORS[room.floor] || 0xAAAAAA, roughness: 0.85 });
+        wallMats.push(fc);
+        const floor = new THREE.Mesh(new THREE.BoxGeometry(room.w * FT, 0.08, room.h * FT), fc);
+        floor.position.set((room.x + room.w/2) * FT, yBase + 0.04, (room.y + room.h/2) * FT);
+        house.add(floor);
+        wallRuns(room, H);
+        // Room label floating above floor
+        const label = makeLabel(room.name, Math.round(room.w) + '′×' + Math.round(room.h) + '′');
+        label.position.set((room.x + room.w/2) * FT, yBase + H * 0.62, (room.y + room.h/2) * FT);
+        label.userData.baseY = yBase + H * 0.62;
+        house.add(label);
+      }
+      for (const st of level.stairs || []) {
+        const steps = 12;
+        for (let i = 0; i < steps; i++) {
+          const s = new THREE.Mesh(
+            new THREE.BoxGeometry(st.w * FT, 0.55 * FT, (st.h * FT) / steps),
+            new THREE.MeshStandardMaterial({ color: 0x6B5B4F, roughness: 0.8 })
+          );
+          s.position.set((st.x + st.w/2) * FT, yBase + (i + 0.5) * (0.55 * FT), (st.y + (i + 0.5) * st.h / steps) * FT);
+          house.add(s);
+        }
+      }
+    }
+
+    function makeLabel(name, dims) {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 160;
+      const g = c.getContext('2d');
+      g.fillStyle = 'rgba(243,238,230,0.94)';
+      g.strokeStyle = COPPER; g.lineWidth = 6;
+      g.beginPath(); g.roundRect(6, 6, 500, 148, 18); g.fill(); g.stroke();
+      g.fillStyle = '#1E1B18'; g.textAlign = 'center';
+      g.font = 'bold 44px system-ui, sans-serif';
+      g.fillText(name.slice(0, 26), 256, 72);
+      g.font = '34px system-ui, sans-serif'; g.fillStyle = '#6B5B4F';
+      g.fillText(dims, 256, 122);
+      const tex = new THREE.CanvasTexture(c);
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+      spr.scale.set(3.2, 1.0, 1);
+      return spr;
+    }
+
+    async function init() {
+      statusEl.textContent = 'Loading plan…';
+      const plan = await (await fetch('plan.json')).json();
+      buildLevel(plan.levels_data.main, 0);
+      buildLevel(plan.levels_data.upper, WALL_H.main + 0.5);
+      // Ground pad + garage driveway hint
+      const pad = new THREE.Mesh(new THREE.BoxGeometry(44 * FT, 0.1, 56 * FT), new THREE.MeshStandardMaterial({ color: 0xE8E0D0 }));
+      pad.position.set(21 * FT, -0.06, 27 * FT);
+      house.add(pad);
+
+      // Roof slabs (removable in walk mode for headroom)
+      const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(42 * FT, 0.25, 32 * FT),
+        new THREE.MeshStandardMaterial({ color: 0x3A3430, roughness: 0.95 })
+      );
+      roof.position.set(20 * FT, WALL_H.main + WALL_H.upper + 1.2, 17 * FT);
+      house.add(roof);
+      house.userData.roof = roof;
+
+      // Center on plan
+      const box = new THREE.Box3().setFromObject(house);
+      const center = box.getCenter(new THREE.Vector3());
+      house.position.set(-center.x, 0, -center.z);
+
+      startMode('dollhouse');
+      statusEl.textContent = 'Demo plan — Modern Prairie, Airdrie AB';
+      requestAnimationFrame(tick);
+    }
+
+    function startMode(next) {
+      mode = next;
+      tipEl.style.display = 'none';
+      walk.unlock();
+      // Reset labels visibility
+      house.traverse(o => { if (o.isSprite) o.visible = true; });
+      if (house.userData.roof) house.userData.roof.visible = true;
+      if (next === 'dollhouse') {
+        camera.position.set(16, 14, 18);
+        orbit.target.set(0, 2, 0);
+        orbit.enabled = true; walk.enabled = false;
+      } else if (next === 'walk') {
+        camera.position.set(-14 * FT, 1.62, 6 * FT);
+        camera.lookAt(0, 1.5, 0);
+        orbit.enabled = false; walk.enabled = true;
+        if (house.userData.roof) house.userData.roof.visible = false;
+        if (canvas.requestPointerLock && matchMedia('(pointer:fine)').matches) {
+          tipEl.style.display = 'block';
+          walk.lock();
+          setTimeout(() => { tipEl.style.display = 'none'; }, 3500);
+        }
+      } else if (next === 'overhead') {
+        camera.position.set(0.01, 34, 0.01);
+        camera.lookAt(0, 0, 0);
+        orbit.enabled = true; orbit.target.set(0, 0, 0);
+      } else if (next === 'wireframe') {
+        camera.position.set(16, 14, 18);
+        orbit.target.set(0, 2, 0);
+        orbit.enabled = true; walk.enabled = false;
+      }
+      wallMats.forEach(m => { m.wireframe = (next === 'wireframe'); m.needsUpdate = true; });
+      house.traverse(o => { if (o.isSprite) o.visible = (next !== 'wireframe' || true); });
+    }
+
+    function tick(t) {
+      requestAnimationFrame(tick);
+      if (mode === 'walk' && walk.isLocked) {
+        const sp = (keys['ShiftLeft'] ? 4 : 2) * 0.016;
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        const right = new THREE.Vector3().crossVectors(dir, camera.up).normalize();
+        if (keys['KeyW']) camera.position.addScaledVector(dir, sp);
+        if (keys['KeyS']) camera.position.addScaledVector(dir, -sp);
+        if (keys['KeyA']) camera.position.addScaledVector(right, -sp);
+        if (keys['KeyD']) camera.position.addScaledVector(right, sp);
+        camera.position.y = 1.62;
+      }
+      if (mode === 'dollhouse' || mode === 'wireframe') {
+        // gentle idle spin until user interacts
+        if (t && !userInteracted) house.rotation.y = Math.sin(t * 0.00012) * 0.25;
+        house.children.forEach(o => { if (o.isSprite) o.position.y = o.userData.baseY + Math.sin((t || 0) * 0.001 + o.userData.baseY) * 0.05; });
+      }
+      orbit.update();
+      renderer.render(scene, camera);
+    }
+    let userInteracted = false;
+    canvas.addEventListener('pointerdown', () => { userInteracted = true; });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        startMode(btn.dataset.mode);
+      });
+    });
+    walk.addEventListener('unlock', () => { if (mode === 'walk') { /* stay in walk, orbit-free */ } });
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    init().catch(err => {
+      statusEl.textContent = 'Error loading demo: ' + err.message;
+      console.error(err);
+    });
+  </script>
+</body>
+</html>

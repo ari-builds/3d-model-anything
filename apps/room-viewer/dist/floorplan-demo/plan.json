@@ -1,0 +1,303 @@
+{
+  "project": "Blumer Demo House - Calgary/Airdrie 2-Storey Family Home",
+  "client": "Steve Blumer Marketing (CB)",
+  "style": "Modern Prairie",
+  "location": "Airdrie, AB",
+  "total_sqft": 2200,
+  "levels": ["basement", "main", "upper"],
+  "dimensions": {
+    "width_ft": 40,
+    "depth_ft": 52,
+    "garage_width_ft": 20,
+    "garage_depth_ft": 22,
+    "house_width_ft": 40,
+    "house_depth_ft": 30
+  },
+  "colors": {
+    "cream": "#F3EEE6",
+    "ink": "#1E1B18",
+    "copper": "#B8692F",
+    "wall": "#1E1B18",
+    "door": "#B8692F",
+    "window": "#4A90D9",
+    "text": "#1E1B18",
+    "dimension": "#6B5B4F",
+    "grid": "#E8E0D0"
+  },
+  "levels_data": {
+    "basement": {
+      "name": "Basement (Optional Suite)",
+      "height_ft": 9,
+      "rooms": [
+        {
+          "id": "bsmt_rec",
+          "name": "Rec Room",
+          "x": 2,
+          "y": 2,
+          "w": 20,
+          "h": 25,
+          "floor": "concrete",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "north", "x": 4, "w": 3, "h": 3, "sill": 4},
+            {"wall": "north", "x": 14, "w": 3, "h": 3, "sill": 4}
+          ]
+        },
+        {
+          "id": "bsmt_bed",
+          "name": "Suite Bedroom",
+          "x": 23,
+          "y": 2,
+          "w": 11,
+          "h": 12,
+          "floor": "carpet",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "east", "y": 4, "w": 3, "h": 4, "sill": 3}
+          ],
+          "closet": {"wall": "south", "x": 24, "w": 5, "d": 2}
+        },
+        {
+          "id": "bsmt_bath",
+          "name": "Suite Bath",
+          "x": 23,
+          "y": 15,
+          "w": 8,
+          "h": 9,
+          "floor": "tile",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "east", "y": 16, "w": 2, "h": 3, "sill": 4}
+          ]
+        },
+        {
+          "id": "bsmt_kitchenette",
+          "name": "Kitchenette",
+          "x": 32,
+          "y": 2,
+          "w": 8,
+          "h": 10,
+          "floor": "vinyl",
+          "ceiling": "drywall"
+        },
+        {
+          "id": "bsmt_storage",
+          "name": "Storage / Mechanical",
+          "x": 2,
+          "y": 28,
+          "w": 36,
+          "h": 20,
+          "floor": "concrete",
+          "ceiling": "exposed"
+        }
+      ],
+      "doors": [
+        {"id": "d_bsmt_entry", "from": "outside", "to": "bsmt_rec", "wall": "west", "x": 1, "w": 3, "type": "exterior"},
+        {"id": "d_bsmt_bed", "from": "bsmt_rec", "to": "bsmt_bed", "wall": "west", "x": 23, "w": 2.5, "type": "interior"},
+        {"id": "d_bsmt_bath", "from": "bsmt_rec", "to": "bsmt_bath", "wall": "north", "y": 15, "w": 2.5, "type": "interior"},
+        {"id": "d_bsmt_kitchen", "from": "bsmt_rec", "to": "bsmt_kitchenette", "wall": "west", "x": 32, "w": 3, "type": "interior"},
+        {"id": "d_bsmt_storage", "from": "bsmt_rec", "to": "bsmt_storage", "wall": "north", "y": 28, "w": 2.5, "type": "interior"}
+      ],
+      "stairs": [
+        {"id": "st_main_to_bsmt", "from": "main", "to": "basement", "x": 35, "y": 2, "w": 3, "h": 10, "dir": "down"}
+      ]
+    },
+    "main": {
+      "name": "Main Floor",
+      "height_ft": 10,
+      "rooms": [
+        {
+          "id": "garage",
+          "name": "Double Garage",
+          "x": 0,
+          "y": 0,
+          "w": 20,
+          "h": 22,
+          "floor": "concrete",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "north", "x": 3, "w": 3, "h": 3, "sill": 4},
+            {"wall": "north", "x": 14, "w": 3, "h": 3, "sill": 4}
+          ],
+          "doors": [
+            {"wall": "north", "x": 1, "w": 9, "h": 8, "type": "garage"},
+            {"wall": "north", "x": 11, "w": 9, "h": 8, "type": "garage"}
+          ]
+        },
+        {
+          "id": "entry",
+          "name": "Entry / Mudroom",
+          "x": 20,
+          "y": 0,
+          "w": 10,
+          "h": 10,
+          "floor": "tile",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "east", "y": 2, "w": 3, "h": 5, "sill": 3}
+          ]
+        },
+        {
+          "id": "powder",
+          "name": "Powder Room",
+          "x": 30,
+          "y": 0,
+          "w": 5,
+          "h": 7,
+          "floor": "tile",
+          "ceiling": "drywall"
+        },
+        {
+          "id": "laundry",
+          "name": "Laundry",
+          "x": 30,
+          "y": 7,
+          "w": 5,
+          "h": 8,
+          "floor": "tile",
+          "ceiling": "drywall"
+        },
+        {
+          "id": "great_room",
+          "name": "Great Room (Kitchen/Dining/Living)",
+          "x": 20,
+          "y": 10,
+          "w": 20,
+          "h": 30,
+          "floor": "hardwood",
+          "ceiling": "vaulted",
+          "windows": [
+            {"wall": "east", "y": 12, "w": 6, "h": 5, "sill": 3},
+            {"wall": "east", "y": 24, "w": 6, "h": 5, "sill": 3},
+            {"wall": "south", "x": 22, "w": 5, "h": 6, "sill": 2},
+            {"wall": "south", "x": 30, "w": 5, "h": 6, "sill": 2},
+            {"wall": "west", "x": 22, "w": 5, "h": 6, "sill": 2}
+          ]
+        }
+      ],
+      "doors": [
+        {"id": "d_front", "from": "outside", "to": "entry", "wall": "north", "x": 22, "w": 3, "type": "exterior"},
+        {"id": "d_garage_entry", "from": "garage", "to": "entry", "wall": "south", "x": 21, "w": 3, "type": "interior"},
+        {"id": "d_powder", "from": "entry", "to": "powder", "wall": "east", "y": 1, "w": 2.5, "type": "interior"},
+        {"id": "d_laundry", "from": "entry", "to": "laundry", "wall": "east", "y": 8, "w": 2.5, "type": "interior"},
+        {"id": "d_great", "from": "entry", "to": "great_room", "wall": "south", "x": 25, "w": 5, "type": "cased_open"},
+        {"id": "d_patio", "from": "great_room", "to": "outside", "wall": "south", "x": 35, "w": 6, "type": "slider"}
+      ],
+      "stairs": [
+        {"id": "st_main_to_upper", "from": "main", "to": "upper", "x": 35, "y": 12, "w": 3, "h": 10, "dir": "up"},
+        {"id": "st_main_to_bsmt", "from": "main", "to": "basement", "x": 35, "y": 2, "w": 3, "h": 10, "dir": "down"}
+      ]
+    },
+    "upper": {
+      "name": "Upper Floor",
+      "height_ft": 9,
+      "rooms": [
+        {
+          "id": "primary_bed",
+          "name": "Primary Bedroom",
+          "x": 2,
+          "y": 2,
+          "w": 14,
+          "h": 16,
+          "floor": "carpet",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "north", "x": 4, "w": 3, "h": 5, "sill": 3},
+            {"wall": "north", "x": 11, "w": 3, "h": 5, "sill": 3}
+          ],
+          "closet": {"id": "primary_wic", "name": "Walk-in Closet", "x": 16, "y": 2, "w": 7, "h": 8, "floor": "carpet"}
+        },
+        {
+          "id": "primary_bath",
+          "name": "Primary Bath",
+          "x": 16,
+          "y": 11,
+          "w": 8,
+          "h": 10,
+          "floor": "tile",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "west", "y": 12, "w": 3, "h": 4, "sill": 4}
+          ]
+        },
+        {
+          "id": "bed2",
+          "name": "Bedroom 2",
+          "x": 2,
+          "y": 19,
+          "w": 11,
+          "h": 12,
+          "floor": "carpet",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "south", "x": 3, "w": 3, "h": 5, "sill": 3}
+          ],
+          "closet": {"wall": "north", "x": 3, "w": 5, "d": 2}
+        },
+        {
+          "id": "bed3",
+          "name": "Bedroom 3",
+          "x": 14,
+          "y": 2,
+          "w": 11,
+          "h": 12,
+          "floor": "carpet",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "west", "y": 4, "w": 3, "h": 5, "sill": 3}
+          ],
+          "closet": {"wall": "east", "x": 24, "w": 5, "d": 2}
+        },
+        {
+          "id": "bed4",
+          "name": "Bedroom 4",
+          "x": 14,
+          "y": 15,
+          "w": 10,
+          "h": 11,
+          "floor": "carpet",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "west", "y": 16, "w": 3, "h": 5, "sill": 3}
+          ],
+          "closet": {"wall": "east", "x": 23, "w": 4, "d": 2}
+        },
+        {
+          "id": "hall_bath",
+          "name": "Hall Bath",
+          "x": 25,
+          "y": 2,
+          "w": 8,
+          "h": 9,
+          "floor": "tile",
+          "ceiling": "drywall",
+          "windows": [
+            {"wall": "west", "y": 3, "w": 3, "h": 4, "sill": 4}
+          ]
+        },
+        {
+          "id": "hallway",
+          "name": "Hallway / Stairs",
+          "x": 25,
+          "y": 12,
+          "w": 15,
+          "h": 18,
+          "floor": "hardwood",
+          "ceiling": "drywall"
+        }
+      ],
+      "doors": [
+        {"id": "d_primary_bed", "from": "hallway", "to": "primary_bed", "wall": "south", "x": 4, "w": 2.5, "type": "interior"},
+        {"id": "d_primary_bath", "from": "primary_bed", "to": "primary_bath", "wall": "east", "y": 12, "w": 2.5, "type": "interior"},
+        {"id": "d_primary_wic", "from": "primary_bed", "to": "primary_wic", "wall": "south", "x": 17, "w": 2.5, "type": "interior"},
+        {"id": "d_bed2", "from": "hallway", "to": "bed2", "wall": "north", "x": 4, "w": 2.5, "type": "interior"},
+        {"id": "d_bed3", "from": "hallway", "to": "bed3", "wall": "south", "x": 16, "w": 2.5, "type": "interior"},
+        {"id": "d_bed4", "from": "hallway", "to": "bed4", "wall": "north", "x": 16, "w": 2.5, "type": "interior"},
+        {"id": "d_hall_bath", "from": "hallway", "to": "hall_bath", "wall": "east", "y": 4, "w": 2.5, "type": "interior"}
+      ],
+      "stairs": [
+        {"id": "st_upper_to_main", "from": "upper", "to": "main", "x": 37, "y": 14, "w": 3, "h": 10, "dir": "down"}
+      ]
+    }
+  }
+}
